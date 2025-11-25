@@ -1,0 +1,39 @@
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
+
+import com.example.apod_backend.model.ApodResponse;
+
+import java.util.HashMap;
+import java.util.Map;
+
+@Service
+public class ApodService {
+
+    @Value("${nasa.api.key}")
+    private String apiKey;
+
+    @Value("${nasa.api.url}")
+    private String apiUrl;
+
+    private Map<String, ApodResponse> cache = new HashMap<>();
+
+    public ApodResponse getApodByDate(String date) {
+        if (cache.containsKey(date)) {
+            return cache.get(date);
+        }
+
+        RestTemplate rest = new RestTemplate();
+        String url = apiUrl + "?api_key=" + apiKey + "&date=" + date;
+
+        ApodResponse response = rest.getForObject(url, ApodResponse.class);
+
+        if (cache.size() > 50) cache.clear();
+
+        cache.put(date, response);
+
+        return response;
+    }
+}
+

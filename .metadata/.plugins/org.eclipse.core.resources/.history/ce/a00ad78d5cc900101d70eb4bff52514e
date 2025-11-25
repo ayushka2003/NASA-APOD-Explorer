@@ -1,0 +1,5 @@
+package com.example.apod_backend.model;
+
+public class ApodResponse {
+
+}
